@@ -478,3 +478,68 @@ body:has(dialog[open]){overflow:hidden}
   .christmas-snow { display: none; }
   .snow-toggle { display: none; }
 }
+
+/* Consistent motion without intercepting wheel, touch, or keyboard scrolling. */
+:root { --motion-ease: cubic-bezier(.22, 1, .36, 1); }
+html { scrollbar-gutter: stable; }
+.button, .project-card, .skills-panel, .credential, .nav-resume,
+.project-filters button, .project-more-btn, .contact-links > a, .snow-toggle {
+  transition: transform .35s var(--motion-ease), background-color .3s ease,
+    border-color .3s ease, color .25s ease, box-shadow .35s ease;
+}
+.button svg, .project-more-btn svg, .contact-links > a > svg:last-child {
+  transition: transform .35s var(--motion-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .project-more-btn:hover svg, .contact-links > a:hover > svg:last-child {
+    transform: translate(3px, -3px);
+  }
+  .button-primary:hover svg { transform: translate(2px, -2px); }
+}
+.nav-links > a.active::after { animation: active-dot-in .25s var(--motion-ease); }
+.project-card { animation: card-arrive .45s var(--motion-ease); }
+.project-modal[open] { animation: dialog-arrive .3s var(--motion-ease); }
+.project-modal[open]::backdrop { animation: backdrop-arrive .3s ease; }
+.scroll-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    height: 2px;
+    z-index: 45;
+    pointer-events: none;
+    background: linear-gradient(90deg, #5d9d75, var(--accent));
+    transform-origin: left;
+    animation: reading-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes reading-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes card-arrive { from { opacity: .4; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+@keyframes dialog-arrive { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes backdrop-arrive { from { opacity: 0; } to { opacity: 1; } }
+@keyframes active-dot-in { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
+@media (max-width: 600px) {
+  .nav-links {
+    display: flex;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-10px);
+    transition: opacity .25s ease, transform .3s var(--motion-ease), visibility .3s;
+  }
+  .nav-links.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  /* Reduce repeated backdrop compositing while scrolling on smaller devices. */
+  .skills-panel, .project-card { backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .scroll-progress { display: none; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

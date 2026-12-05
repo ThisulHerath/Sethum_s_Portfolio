@@ -6,11 +6,27 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('hero');
   useEffect(() => {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => { if (entry.isIntersecting) setActive(entry.target.id); });
-    }, { rootMargin: '-15% 0px -55% 0px' });
-    links.forEach(([id]) => { const section = document.getElementById(id); if (section) observer.observe(section); });
-    return () => observer.disconnect();
+    let frame = 0;
+    const sections = links.map(([id]) => document.getElementById(id)).filter(Boolean);
+    const updateActiveSection = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.3;
+      let current = 'hero';
+      sections.forEach(section => {
+        if (section.getBoundingClientRect().top <= line) current = section.id;
+      });
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8) current = 'contact';
+      setActive(current);
+    };
+    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(updateActiveSection); };
+    updateActiveSection();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
   return <header className="site-header"><nav className="nav-inner" aria-label="Main navigation">
     <a className="nav-logo" href="#hero" onClick={() => setOpen(false)}><span className="logo-mark"><Shield size={19} /></span>sethum<span className="accent">.</span><span className="logo-suffix">/ portfolio</span></a>
