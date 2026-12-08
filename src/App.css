@@ -543,3 +543,73 @@ html { scrollbar-gutter: stable; }
   .scroll-progress { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* A small illustrated Santa shares the festive atmosphere without covering links. */
+.santa-greeting {
+  position: absolute;
+  top: 106px;
+  right: 56px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 16px #0005);
+}
+.santa-illustration {
+  width: 50px;
+  height: 60px;
+  overflow: visible;
+  animation: santa-float 5s ease-in-out infinite;
+}
+.santa-wave {
+  transform-box: view-box;
+  transform-origin: 87px 81px;
+  animation: santa-wave 3s ease-in-out infinite;
+}
+.santa-message {
+  display: grid;
+  gap: 5px;
+  padding: 15px 19px 15px 14px;
+  border: 1px solid #e7c28c24;
+  border-radius: 5px 15px 15px 5px;
+  background: linear-gradient(120deg, #19231bf2, #111b15ed);
+  box-shadow: inset 0 1px 0 #fff5dd0c;
+}
+.santa-message > span { font: 7px var(--mono); letter-spacing: 1.6px; color: #ceb68c; }
+.santa-message strong { font: 600 17px var(--heading); letter-spacing: -.5px; color: #f6eedc; }
+.santa-message strong span { color: #e99084; }
+.santa-message small { font-size: 9px; color: #9eb298; }
+.festive-paused .santa-illustration, .festive-paused .santa-wave { animation-play-state: paused; }
+.portrait-frame::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  height: 12px;
+  pointer-events: none;
+  background: linear-gradient(#e9fff0a6, #e9fff000);
+  border-radius: 2px;
+  opacity: .55;
+}
+@keyframes santa-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes santa-wave { 0%, 45%, 100% { transform: rotate(0deg); } 12%, 32% { transform: rotate(-12deg); } 22% { transform: rotate(6deg); } }
+@media (max-width: 800px) {
+  .santa-greeting { top: 89px; right: 36px; gap: 1px; }
+  .santa-illustration { width: 45px; height: 54px; }
+  .santa-message { padding: 10px 12px; }
+  .santa-message strong { font-size: 13px; }
+  .santa-message > span { font-size: 6px; letter-spacing: 1px; }
+  .santa-message small { font-size: 8px; }
+}
+@media (max-width: 600px) {
+  .santa-greeting { position: absolute; top: 107px; right: 20px; bottom: auto; left: auto; }
+  .santa-illustration { width: 47px; height: 57px; }
+  .santa-message { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .santa-illustration, .santa-wave { animation: none !important; }
+}
+
+@media (min-width: 601px) { .hero { padding-top: 130px; } }
