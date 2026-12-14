@@ -497,7 +497,7 @@ html { scrollbar-gutter: stable; }
   .button-primary:hover svg { transform: translate(2px, -2px); }
 }
 .nav-links > a.active::after { animation: active-dot-in .25s var(--motion-ease); }
-.project-card { animation: card-arrive .45s var(--motion-ease); }
+/* Card reveals are coordinated by ScrollEffects, including filtered results. */
 .project-modal[open] { animation: dialog-arrive .3s var(--motion-ease); }
 .project-modal[open]::backdrop { animation: backdrop-arrive .3s ease; }
 .scroll-progress { display: none; }
@@ -516,7 +516,7 @@ html { scrollbar-gutter: stable; }
   }
 }
 @keyframes reading-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes card-arrive { from { opacity: .4; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+
 @keyframes dialog-arrive { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes backdrop-arrive { from { opacity: 0; } to { opacity: 1; } }
 @keyframes active-dot-in { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
@@ -613,3 +613,34 @@ html { scrollbar-gutter: stable; }
 }
 
 @media (min-width: 601px) { .hero { padding-top: 130px; } }
+
+/* Subtle feedback and reversible dialog transitions use compositor properties. */
+.button:active, .snow-toggle:active { transform: translateY(0) scale(.98); }
+.project-filters button:active { transform: scale(.96); }
+.hero-image { transition: filter .6s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .hero-visual:hover .hero-image { filter: saturate(.8) contrast(1.05); }
+  .skills-panel:hover { transform: translateY(-2px); }
+}
+@supports (transition-behavior: allow-discrete) {
+  .project-modal {
+    opacity: 0;
+    transform: translateY(10px) scale(.985);
+    transition: opacity .22s ease, transform .28s var(--motion-ease),
+      display .28s allow-discrete, overlay .28s allow-discrete;
+  }
+  .project-modal[open] { opacity: 1; transform: none; animation: none; }
+  .project-modal::backdrop {
+    opacity: 0;
+    transition: opacity .25s ease, display .28s allow-discrete, overlay .28s allow-discrete;
+  }
+  .project-modal[open]::backdrop { opacity: 1; animation: none; }
+  @starting-style {
+    .project-modal[open] { opacity: 0; transform: translateY(10px) scale(.985); }
+    .project-modal[open]::backdrop { opacity: 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-image, .project-modal, .project-modal::backdrop { transition: none !important; }
+  .skills-panel:hover { transform: none; }
+}
