@@ -10,7 +10,7 @@ import ChristmasEffects from './components/ChristmasEffects';
 import ScrollEffects from './components/ScrollEffects';
 
 export default function App() {
-  return <div className="app-container">
+  return <div className="app-container christmas-theme">
     <ScrollEffects />
     <MatrixBackground />
     <ChristmasEffects />
